@@ -34,7 +34,7 @@ const EKRAN = {
   ozet() {
     const bugun = VERI.siparisler.filter(s => new Date(s.tarih).toDateString() === new Date().toDateString() && s.durum !== 'iptal'), az = azStok(), b = bekleyen();
     return bas('Bugün', `<p>${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</p>`) + `
-    <p class="gun-ozet">Bugün <b>${bugun.length} sipariş</b> geldi, toplam <b>${tl(bugun.reduce((t, s) => t + siparisTutar(s), 0))}</b>. Dolar kuru <b>${KUR.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</b>.</p>
+    <p class="gun-ozet">Bugün <b>${bugun.length} sipariş</b> geldi, toplam <b>${tl(bugun.reduce((t, s) => t + siparisTutar(s), 0))}</b>. Dolar kuru <b>${kurYaz()} TL</b>.</p>
     <section><div class="b-bas"><h2>Hazırlanacak siparişler</h2><a href="#siparisler">Hepsi</a></div>${b.length ? `<ul class="liste">${b.map(sipSatir).join('')}</ul>` : '<p class="bosluk">Bekleyen sipariş yok.</p>'}</section>
     <div class="iki"><section><div class="b-bas"><h2>Bayi başvuruları</h2><a href="#bayiler">Hepsi</a></div>${VERI.basvurular.length ? `<ul class="liste">${VERI.basvurular.map(a => `<li><button type="button" class="satir" data-basvuru="${a.id}"><span class="kim"><b>${esc(a.firma)}</b><small>${esc(a.il)}, ${tarihYaz(a.tarih)}</small></span><span class="rozet ${a.belge ? 'yeni' : 'iptal'}">${a.belge ? 'Belge var' : 'Belge eksik'}</span>${ILERI}</button></li>`).join('')}</ul>` : '<p class="bosluk">Bekleyen başvuru yok.</p>'}</section>
     <section><div class="b-bas"><h2>Stoğu azalanlar</h2><button type="button" class="metin" id="azGor">Hepsi, ${az.length}</button></div><ul class="liste">${az.slice(0, 5).map(u => `<li class="satir az-satir"><img src="${u.img}" alt=""${kes(u)}><span class="kim"><b>${esc(u.ad)}</b><small>${esc(u.kod)}</small></span><label class="kucuk-alan">Stok<input type="number" min="0" value="${u.stok}" data-stok="${u.id}"></label></li>`).join('')}</ul></section></div>`;
@@ -64,8 +64,8 @@ const EKRAN = {
   },
   ayarlar() {
     const P = { levha: 'Vergi levhası', imza: 'İmza sirküleri ya da beyannamesi', kimlik: 'Yetkilinin kimliği', iban: 'Şirket adına IBAN', sozlesme: 'Sitede sözleşme, iade ve KVKK sayfaları', etbis: 'ETBİS kaydı' }, n = Object.keys(P).filter(k => VERI.pos[k]).length;
-    return bas('Kur ve ödeme') + `<div class="ayarlar"><section><h2>Dolar kuru</h2><p>Sitedeki dolar fiyatları bu kurla hesaplanır.</p><label class="tikli"><input type="checkbox" id="kurOto"${VERI.kurOto ? ' checked' : ''}> Her sabah Merkez Bankası’ndan al</label>
-        <label class="ayar-alan">1 dolar kaç TL<input type="number" step="0.01" min="1" id="kur" value="${VERI.kur}"></label><p class="kucuk-not">${VERI.kurOto ? 'Otomatik alma gerçek sistemde çalışacak. Şimdilik elle yazdığın geçerli.' : 'Kuru sen değiştirene kadar bu kalır.'} INOX-X113 şu an ${tl(bul('x113').tl)}, ${usd(bul('x113').tl)}.</p></section>
+    return bas('Kur ve ödeme') + `<div class="ayarlar"><section><h2>Dolar kuru</h2><p>Sitedeki dolar fiyatları bu kurla hesaplanır.</p><label class="tikli"><input type="checkbox" id="kurOto"${VERI.kurOto ? ' checked' : ''}> Her gün otomatik güncelle</label>
+        <label class="ayar-alan">1 dolar kaç TL<input type="number" step="0.01" min="1" id="kur" value="${VERI.kur}"></label><p class="kucuk-not">${!VERI.kurOto ? 'Kuru sen değiştirene kadar bu kalır.' : VERI.kurHata ? 'Güncel kur alınamadı, son bilinen kur kullanılıyor.' : VERI.kurTarih ? new Date(VERI.kurTarih).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' piyasa kuru. Elle yazarsan otomatik güncelleme kapanır.' : 'Güncel kur alınıyor.'} INOX-X113 şu an ${tl(bul('x113').tl)}, ${usd(bul('x113').tl)}.</p></section>
       <section><h2>Yeni bayi iskontosu</h2><p>Onayladığın bayi bu oranla başlar. Bayiye özel oranı Bayiler sayfasından verirsin.</p><label class="ayar-alan">İskonto, %<input type="number" min="0" max="90" id="iskonto" value="${VERI.iskonto}"></label></section>
       <section><h2>Havale hesabı</h2><p>Müşteri havale seçince bu IBAN’ı görür.</p><label class="ayar-alan genis-alan">IBAN<input id="iban" value="${esc(VERI.iban)}" placeholder="Müşteriden gelince yazılacak" autocomplete="off"></label></section>
       <section><h2>Sanal POS <span class="rozet iptal">Bağlı değil</span></h2><p>Kartla ödeme için başvuruda istenenler. Hazır olanı işaretle, ${n} / ${Object.keys(P).length} tamam.</p><ul class="belgeler">${Object.entries(P).map(([k, v]) => `<li><label class="tikli"><input type="checkbox" data-pos="${k}"${VERI.pos[k] ? ' checked' : ''}> ${v}</label></li>`).join('')}</ul></section>
@@ -141,8 +141,8 @@ document.addEventListener('change', e => {
   else if (d.pos) { VERI.pos[d.pos] = t.checked; kaydet(); ciz(); $(`[data-pos="${d.pos}"]`).focus(); }
   else if (t.id === 'ykat') { Y.kat = t.value; Y.son = 40; ciz(); $('#ykat').focus(); }
   else if (t.id === 'yaz') { Y.stok = t.checked; ciz(); $('#yaz').focus(); }
-  else if (t.id === 'kurOto') { VERI.kurOto = t.checked; kaydet(); ciz(); }
-  else if (t.id === 'kur') { if (n >= 1) VERI.kur = n; kaydet(); ciz(); }
+  else if (t.id === 'kurOto') { VERI.kurOto = t.checked; kaydet(); ciz(); kurCek(true); }
+  else if (t.id === 'kur') { if (n >= 1) { VERI.kur = n; VERI.kurOto = false; } kaydet(); ciz(); }
   else if (t.id === 'iskonto') { VERI.iskonto = Math.min(90, n); kaydet(); ciz(); }
   else if (t.id === 'iban') { VERI.iban = t.value.trim(); kaydet(); }
   else if (t.id === 'tKat') tOn();
@@ -157,5 +157,7 @@ document.addEventListener('submit', async e => {
   else if (e.target.id === 'urunForm') { const f = new FormData(e.target); const u = { id: 'y' + Date.now(), ad: f.get('ad'), kod: f.get('kod'), kat: f.get('kat'), tl: +f.get('tl'), stok: +f.get('stok'), ne: f.get('ne') || '', img: await kucult(f.get('foto')) || BOS_FOTO }; VERI.yeniUrun.push(u); $('#kutucuk').close(); Y.kat = u.kat; Y.ara = ''; Y.stok = false; kaydet('Ürün eklendi'); ciz(); }
 });
 addEventListener('hashchange', () => { Y.ara = ''; Y.son = 40; if (location.hash !== '#urunler') Y.stok = false; ciz(); scrollTo(0, 0); $('#panel').focus({ preventScroll: true }); });
+addEventListener('kurgeldi', () => { if (/^(#ozet|#ayarlar|)$/.test(location.hash) && document.activeElement.type !== 'number') ciz(); });
+kurCek();
 addEventListener('storage', e => { if (e.key === VERI_ADI) { veriOku(); ciz(); } });
 ciz();

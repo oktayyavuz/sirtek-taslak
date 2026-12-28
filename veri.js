@@ -3,7 +3,7 @@
 const VERI_ADI = 'sirtekVeri1';
 const once = saat => new Date(Date.now() - saat * 36e5).toISOString();
 const ornekVeri = () => ({
-  kur: 51.9, kurOto: true, iskonto: 22, iban: '', pos: {}, urun: {}, yeniUrun: [],
+  kur: 51.65, kurTarih: '', kurZaman: 0, kurOto: true, iskonto: 22, iban: '', pos: {}, urun: {}, yeniUrun: [],
   bayiler: [
     { id: 'b1', firma: 'Örnek Elektronik', ad: 'Örnek Yetkili', tel: '0500 000 00 01', il: 'Adıyaman', vergi: '1111111111', iskonto: 22, acik: true },
     { id: 'b2', firma: 'Deneme Güvenlik', ad: 'Deneme Yetkili', tel: '0500 000 00 02', il: 'Malatya', vergi: '2222222222', iskonto: 18, acik: true },
@@ -31,6 +31,18 @@ function veriUygula() {
   VERI.yeniUrun.forEach(y => { if (!URUNLER.some(u => u.id === y.id)) URUNLER.push({ ...y }); });
   URUNLER.forEach(u => Object.assign(u, VERI.urun[u.id]));
 }
+// Günlük piyasa kuru. Üç saatte bir sorulur, ulaşılamazsa eldeki son kur kalır.
+async function kurCek(zorla) {
+  if (!VERI.kurOto || (!zorla && Date.now() - VERI.kurZaman < 108e5)) return;
+  try {
+    const c = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY', { signal: AbortSignal.timeout(8000) });
+    const v = await c.json(), k = +v.rates?.TRY;
+    if (!c.ok || !(k > 1) || !VERI.kurOto) throw 0;
+    Object.assign(VERI, { kur: Math.round(k * 1e4) / 1e4, kurTarih: v.date, kurZaman: Date.now(), kurHata: false });
+  } catch { VERI.kurHata = true; }
+  veriSakla(); dispatchEvent(new Event('kurgeldi'));
+}
+const kurYaz = () => KUR.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const DURUM = { havale: 'Havale bekleniyor', yeni: 'Yeni', hazir: 'Hazırlanıyor', kargo: 'Kargoda', teslim: 'Teslim edildi', iptal: 'İptal' };
 const siparisTutar = s => s.kalem.reduce((t, [, a, f]) => t + a * f, 0);

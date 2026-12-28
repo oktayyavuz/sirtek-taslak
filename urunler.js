@@ -1,6 +1,6 @@
 const INOX = 'https://bayi.inox.com.tr/Resim/Minik/750x500_thumb_';
 const TY = 'https://cdn.dsmcdn.com/';
-let KUR = 51.9;        // örnek kur
+let KUR = 51.65;       // servise ulaşılamazsa kullanılan kur (28.12.2026)
 let ISKONTO = 0.22;    // örnek bayi iskontosu
 
 // gercek:true olan fiyatlar Sirtek'in Trendyol mağazasından; diğerleri yer tutucu.

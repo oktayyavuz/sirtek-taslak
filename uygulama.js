@@ -154,7 +154,7 @@ function bayiSayfasi() {
     return;
   }
   $('#sayfa').innerHTML = `<section class="bayi-bas"><div class="kap"><div><h1 style="font-size:clamp(1.6rem,2.7vw,2.2rem)">Hızlı sipariş</h1><p>Örnek Elektronik, bayi hesabı</p></div>
-    <dl><div><dt>İskonton</dt><dd>%${Math.round(ISKONTO * 100)}</dd></div><div><dt>Dolar kuru</dt><dd>${KUR.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</dd></div></dl></div></section>
+    <dl><div><dt>İskonton</dt><dd>%${Math.round(ISKONTO * 100)}</dd></div><div><dt>Dolar kuru</dt><dd>${kurYaz()} TL</dd></div></dl></div></section>
     <div class="kap"><div class="sekmeler bayi-sek" role="group" aria-label="Bölüm">${GRUPLAR.map(g => `<button type="button" data-bgrup="${g.id}" aria-pressed="${g.id === D.bgrup}">${g.ad}</button>`).join('')}</div><table class="tablo"><thead><tr><th>Ürün</th><th>Stok</th><th>Bayi fiyatın</th><th>Adet</th><th class="sag">Tutar</th></tr></thead><tbody>${URUNLER.filter(u => !u.gizli && grupBul(u.kat).id === D.bgrup).map(u => `
       <tr><td><div class="ad"><img src="${u.img}" alt="" loading="lazy"${kes(u)}><span>${u.ad}<small>${u.kod}</small></span></div></td>
       <td class="${u.stok < 6 ? 'az' : ''}">${u.stok < 6 ? 'Son ' + u.stok : u.stok + ' adet'}</td><td>${fiyat(bayiTl(u))}</td>
@@ -219,6 +219,8 @@ document.addEventListener('submit', e => { e.preventDefault();
   if (e.target.id === 'basvuru') { const f = new FormData(e.target), v = k => String(f.get(k) || ''); VERI.basvurular.unshift({ id: 'a' + Date.now(), firma: v('firma'), ad: v('ad'), tel: v('tel'), il: v('il'), vergi: v('vergi'), belge: e.target.querySelector('[type=file]').files[0]?.name || '', tarih: new Date().toISOString() }); veriSakla(); e.target.outerHTML = `<div class="tamam" role="status"><h2>Başvurun ulaştı</h2><p>Belgeni inceleyince yazdığın telefondan haber vereceğiz. Onaydan sonra bayi fiyatların açılır.</p></div>`; }
   else if (e.target.classList.contains('ara')) anaysa(araCiz); });
 // Panelde değişen kur, fiyat ve stok açık sayfaya da yansır
+addEventListener('kurgeldi', () => { if (!location.hash.startsWith('#/odeme') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) ciz(); });
+kurCek();
 addEventListener('storage', e => { if (e.key !== VERI_ADI) return; veriOku(); if (!location.hash.startsWith('#/odeme')) ciz(); });
 // Fareyle üstüne gelince açılır, tıklayınca sabit kalır; Esc ya da dışarı tıklamak kapatır.
 menuCiz();
