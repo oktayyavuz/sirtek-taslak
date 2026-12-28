@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sirtek Teknoloji, güvenlik kamerası</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="stil.css?v=11">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ayikla" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 -8 -8 0 23.3"/><feMorphology operator="dilate" radius="4"/><feMorphology operator="erode" radius="4.8"/><feGaussianBlur stdDeviation=".5" result="k"/><feComposite in="SourceGraphic" in2="k" operator="in"/></filter></svg>
+<div class="taslak">
+  <p>Tasarım taslağı. Fiyatların çoğu, kur ve stoklar örnektir.</p>
+  <div class="bolmeli mini gorunum" role="group" aria-label="Taslağı kimin gözüyle göreyim">
+    <button type="button" data-rol="musteri">Müşteri gözüyle</button>
+    <button type="button" data-rol="bayi">Bayi gözüyle</button>
+  </div>
+  <a href="yonetim.html">Yönetim paneli</a>
+</div>
+<header class="ust">
+  <div class="kap ust-ic">
+    <button type="button" class="cek-ac" id="cekmeceAc" aria-label="Menüyü aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="logo" href="#/" aria-label="Sirtek Teknoloji ana sayfa"><img src="https://cdn.dsmcdn.com/seller-store/uploads/1166655/97614f91-9385-4988-8066-c474c4aea78f.jpeg" alt=""></a>
+    <form class="ara" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="gizli" for="q">Ürün ara</label><input id="q" type="search" placeholder="Model ya da ürün ara" autocomplete="off"></form>
+    <div class="ust-sag">
+      <div class="bolmeli mini kur" role="group" aria-label="Öne çıkan para birimi"><button type="button" data-para="tl">TL</button><button type="button" data-para="usd">USD</button></div>
+      <a class="hesap" href="#/bayi" id="hesap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.7-3.900 3.600-5.800 7.500-5.800s6.800 1.900 7.500 5.800"/></svg><span></span></a>
+      <button type="button" class="sepet-ac" id="sepetAc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg><span>Sepet</span><b id="sepetSayi">0</b></button>
+    </div>
+  </div>
+  <nav class="menu-sar" aria-label="Ürün bölümleri"><div class="kap menu" id="menu"></div><div class="mega" id="mega" hidden></div></nav>
+</header>
+<main id="sayfa" tabindex="-1"></main>
+<footer class="alt" id="iletisim">
+  <div class="kap alt-ic">
+    <div><h2>Sirtek Teknoloji</h2><p>Atatürk Mah. 2001. Sok.<br>Kahta, Adıyaman</p></div>
+    <div><h2>Bize ulaş</h2><ul><li><a href="tel:+905534698790">0553 469 87 90</a></li><li><a href="https://wa.me/905534698790" target="_blank" rel="noopener">WhatsApp’tan yaz</a></li></ul></div>
+    <div><h2>Alışveriş</h2><ul><li><a href="#/takip">Siparişim nerede?</a></li><li><a href="#/">Teslimat ve iade</a></li><li><a href="#/">Mesafeli satış sözleşmesi</a></li><li><a href="#/">Gizlilik ve KVKK</a></li></ul></div>
+    <div><h2>Kurumsal</h2><ul><li><a href="#/">Hakkımızda</a></li><li><a href="#/bayi">Bayilik başvurusu</a></li></ul></div>
+  </div>
+</footer>
+<dialog id="cekmece" aria-label="Menü"></dialog>
+<dialog id="sepet" aria-label="Sepet"></dialog>
+<dialog id="banka" aria-label="Banka onayı"></dialog>
+<div id="haber" role="status" aria-live="polite"></div>
+<script src="urunler.js?v=11"></script>
+<script src="katalog.js?v=11"></script>
+<script src="veri.js?v=11"></script>
+<script src="odeme.js?v=11"></script>
+<script src="uygulama.js?v=11"></script>
+</body>
+</html>
